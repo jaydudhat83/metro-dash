@@ -1,0 +1,26 @@
+{
+  "name": "Metro Dash — 3D Endless Runner",
+  "short_name": "Metro Dash",
+  "description": "Dodge oncoming trains, leap barriers, ride hoverboards, and soar on jetpacks across sunlit city railways on mobile, PC, tablet, and TV.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2684d4",
+  "theme_color": "#2684d4",
+  "categories": ["games", "action", "arcade"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

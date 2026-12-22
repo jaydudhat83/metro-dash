@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.env*
+.DS_Store
+*.log
+
+# Local GCP/workspace config & home directory dotfiles
+.firebaserc
+.android/
+.bash_logout
+.bashrc
+.cache/
+.config/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.profile

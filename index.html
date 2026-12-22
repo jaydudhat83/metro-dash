@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Metro Dash — Endless 3D Subway Runner</title>
+    <meta name="description" content="Sprint down sunlit railway tracks, dodge oncoming trains, ride hoverboards, and soar on jetpacks across Android, iOS, PC, tablet, and TV browsers." />
+    <meta name="theme-color" content="#1d78d8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Metro Dash" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/favicon.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <main id="app" class="app-root">
+      <canvas id="gameCanvas" class="game-canvas" aria-label="Metro Dash 3D game world"></canvas>
+
+      <!-- Floating Toast Banner -->
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+      <!-- MENU OVERLAY (Live 3D Runner Visible Behind) -->
+      <section id="menuOverlay" class="overlay menu-overlay active" aria-label="Main Menu">
+        <header class="menu-topbar">
+          <div class="currency-cluster">
+            <div class="stat-pill" title="Coins">
+              <span class="pill-dot pill-coin"></span>
+              <span id="menuCoins">350</span>
+            </div>
+            <div class="stat-pill" title="Keys">
+              <span class="pill-icon" aria-hidden="true">🔑</span>
+              <span id="menuKeys">3</span>
+            </div>
+            <div class="stat-pill pill-mult" title="Score Multiplier">
+              <span id="menuMult">x1</span>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <button id="btnDaily" class="icon-btn nav-focus" type="button" aria-label="Daily Rewards" title="Daily Rewards">
+              <span aria-hidden="true">🎁</span>
+              <span id="dailyBadge" class="notif-dot hidden"></span>
+            </button>
+            <button id="btnFullscreen" class="icon-btn nav-focus" type="button" aria-label="Toggle Fullscreen" title="Fullscreen">
+              <span aria-hidden="true">⛶</span>
+            </button>
+            <button id="btnSettings" class="icon-btn nav-focus" type="button" aria-label="Settings" title="Settings">
+              <span aria-hidden="true">⚙</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="menu-hero">
+          <div class="logo-wrap">
+            <h1 class="game-title">METRO<span>DASH</span></h1>
+            <p class="game-subtitle" id="menuBestLabel">Best Score: 0</p>
+          </div>
+        </div>
+
+        <footer class="menu-footer">
+          <div class="boosters-bar">
+            <button id="btnToggleHeadstart" class="booster-chip nav-focus" type="button">
+              <span aria-hidden="true">🚀</span>
+              <span>Headstart</span>
+              <strong id="countHeadstart">1</strong>
+            </button>
+            <button id="btnToggleBooster" class="booster-chip nav-focus" type="button">
+              <span aria-hidden="true">⭐</span>
+              <span>+5x Boost</span>
+              <strong id="countBooster">1</strong>
+            </button>
+          </div>
+
+          <div class="cta-row">
+            <button id="btnPlay" class="play-btn nav-focus" type="button">
+              <span>PLAY</span>
+            </button>
+          </div>
+
+          <nav class="menu-dock" aria-label="Game sections">
+            <button id="btnShop" class="dock-btn nav-focus" type="button">
+              <span class="dock-ico" aria-hidden="true">🛍</span>
+              <span class="dock-lbl">Shop</span>
+            </button>
+            <button id="btnMissions" class="dock-btn nav-focus" type="button">
+              <span class="dock-ico" aria-hidden="true">🏆</span>
+              <span class="dock-lbl">Missions</span>
+              <span id="missionBadge" class="notif-dot hidden"></span>
+            </button>
+            <button id="btnWorlds" class="dock-btn nav-focus" type="button">
+              <span class="dock-ico" aria-hidden="true">🌆</span>
+              <span class="dock-lbl">Worlds</span>
+            </button>
+            <button id="btnControlsHint" class="dock-btn nav-focus" type="button">
+              <span class="dock-ico" aria-hidden="true">🎮</span>
+              <span class="dock-lbl">Controls</span>
+            </button>
+          </nav>
+        </footer>
+      </section>
+
+      <!-- GAMEPLAY HUD -->
+      <section id="hudOverlay" class="overlay hud-overlay" aria-label="Gameplay HUD">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button id="btnPause" class="hud-pause-btn" type="button" aria-label="Pause Game">
+              <span aria-hidden="true">❚❚</span>
+            </button>
+            <div class="powerup-stack" id="powerupStack"></div>
+          </div>
+
+          <div class="hud-scores">
+            <div class="hud-score-row">
+              <span id="hudMult" class="hud-mult">x1</span>
+              <span id="hudScore" class="hud-score">0</span>
+            </div>
+            <div class="hud-sub-row">
+              <span class="hud-coin-wrap">
+                <span class="pill-dot pill-coin"></span>
+                <span id="hudCoins">0</span>
+              </span>
+              <span class="hud-dist-wrap"><span id="hudDist">0</span>m</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <button id="btnHoverboard" class="board-fab" type="button" aria-label="Activate Hoverboard">
+            <span class="board-ico" aria-hidden="true">🛹</span>
+            <span class="board-count" id="hudBoards">3</span>
+          </button>
+
+          <div id="touchPad" class="touch-hint-pill">Swipe / Arrows • Double-Tap Board</div>
+        </div>
+      </section>
+
+      <!-- PAUSE MODAL -->
+      <section id="pauseOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="modal-card compact-card">
+          <h2 id="pauseTitle" class="modal-title">Paused</h2>
+          <div class="summary-grid">
+            <div class="summary-tile">
+              <span class="tile-lbl">Score</span>
+              <strong id="pauseScore">0</strong>
+            </div>
+            <div class="summary-tile">
+              <span class="tile-lbl">Coins</span>
+              <strong id="pauseCoins">0</strong>
+            </div>
+          </div>
+          <div class="modal-actions-col">
+            <button id="btnResume" class="play-btn nav-focus" type="button">RESUME</button>
+            <button id="btnPauseRestart" class="secondary-btn nav-focus" type="button">Restart Run</button>
+            <button id="btnPauseMenu" class="ghost-btn nav-focus" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- REVIVE MODAL -->
+      <section id="reviveOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reviveTitle">
+        <div class="modal-card compact-card">
+          <h2 id="reviveTitle" class="modal-title">Save Your Run!</h2>
+          <p class="modal-desc">Use 1 Key to clear the track and keep sprinting.</p>
+          <div class="revive-timer-bar">
+            <div id="reviveTimerFill" class="revive-timer-fill"></div>
+          </div>
+          <div class="modal-actions-col">
+            <button id="btnRevive" class="play-btn nav-focus" type="button">
+              <span>REVIVE — 🔑 1</span>
+            </button>
+            <button id="btnSkipRevive" class="ghost-btn nav-focus" type="button">End Run</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER MODAL -->
+      <section id="gameOverOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="gameOverTitle">
+        <div class="modal-card compact-card">
+          <p id="newBestTag" class="new-best-banner hidden">NEW BEST SCORE</p>
+          <h2 id="gameOverTitle" class="modal-title">Run Complete</h2>
+          <div class="summary-grid three-col">
+            <div class="summary-tile">
+              <span class="tile-lbl">Score</span>
+              <strong id="goScore">0</strong>
+            </div>
+            <div class="summary-tile">
+              <span class="tile-lbl">Coins</span>
+              <strong id="goCoins">0</strong>
+            </div>
+            <div class="summary-tile">
+              <span class="tile-lbl">Distance</span>
+              <strong id="goDist">0m</strong>
+            </div>
+          </div>
+          <div id="mysteryReveal" class="mystery-reveal hidden"></div>
+          <div class="modal-actions-col">
+            <button id="btnPlayAgain" class="play-btn nav-focus" type="button">PLAY AGAIN</button>
+            <button id="btnGoMenu" class="secondary-btn nav-focus" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GENERIC DRAWER / PANEL (Shop, Missions, Worlds, Daily, Settings, Controls) -->
+      <section id="panelOverlay" class="overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <div class="modal-card panel-card">
+          <header class="panel-header">
+            <h2 id="panelTitle" class="modal-title">Shop</h2>
+            <div class="panel-header-right">
+              <div class="stat-pill compact">
+                <span class="pill-dot pill-coin"></span>
+                <span id="panelCoins">350</span>
+              </div>
+              <button id="btnClosePanel" class="icon-btn nav-focus" type="button" aria-label="Close">✕</button>
+            </div>
+          </header>
+          <div id="panelTabs" class="panel-tabs hidden"></div>
+          <div id="panelBody" class="panel-body"></div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
